@@ -5,6 +5,22 @@
 <meta http-equiv="Content-Security-Policy" id="fb-csp" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self' data: https://finnstergram.com; img-src 'self' data: blob: https://arweave.net https://*.arweave.net https://finnstergram.com; connect-src 'self' https://finnbots-rpc.finnstergram.com http://127.0.0.1:8899 https://cloudflareinsights.com https://finnbots-events.finnstergram.com https://finnbots.github.io https://finnstergram.com; media-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <title>WHOBOT — a FinnBots game</title>
+<!--fb:share-->
+<meta name="description" content="Work out who is good and who is a Rogue. Free to play on a phone, tablet or laptop — no download, no sign-up.">
+<link rel="canonical" href="https://finnstergram.com/games/whobot/">
+<script type="application/ld+json" id="fb-game-ld">{"@context":"https://schema.org","@type":"VideoGame","@id":"https://finnstergram.com/games/whobot/#game","name":"WHOBOT","url":"https://finnstergram.com/games/whobot/"}</script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FinnBots">
+<meta property="og:title" content="WHOBOT — can you beat today's score?">
+<meta property="og:description" content="Work out who is good and who is a Rogue. Free to play on a phone, tablet or laptop — no download, no sign-up.">
+<meta property="og:url" content="https://whobot.finnstergram.com/">
+<meta property="og:image" content="https://finnstergram.com/assets/games/whobot.jpg">
+<meta property="og:image:alt" content="WHOBOT gameplay">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="https://finnstergram.com/favicon.ico" sizes="any">
+<link rel="icon" href="https://finnstergram.com/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="https://finnstergram.com/apple-touch-icon.png">
+<!--/fb:share-->
 <style id="fb-fonts">
 /* fb-fonts — the FinnBots lettering, served by finnstergram.com itself (2026-10-28).
    GENERATED into every game page by apply-fonts.js; never hand-edit a game's copy.
@@ -1184,6 +1200,34 @@ html.fb-swipe #padUL,html.fb-swipe #padUR,html.fb-swipe #padDL,html.fb-swipe #pa
   .card .fb-outro-home, .card .fb-outro-x{ pointer-events:auto; background:#fff3e0; color:#2a2350; opacity:1; font-size:12px; }
 }
 </style>
+<style id="fb-coach-css">
+/* FinnBots COACH LAYER — the goal + the one control over the live game (templates/coach-layer.js) */
+.fb-coach{ position:fixed; left:50%; top:22%; transform:translateX(-50%); z-index:80; pointer-events:none;
+  width:max-content; max-width:min(88vw,420px); box-sizing:border-box; padding:12px 18px 13px; border-radius:14px;
+  background:rgba(32,24,38,.92); border:2px solid var(--fb-amber,#f2a03d); box-shadow:4px 4px 0 0 rgba(0,0,0,.45);
+  color:#fff; text-align:center; display:flex; flex-direction:column; gap:6px;
+  animation:fb-coach-in .35s ease-out both; transition:opacity .35s, transform .35s; }
+.fb-coach-goal{ font-family:var(--disp,system-ui); font-weight:400; font-size:clamp(18px,4.6vw,24px); line-height:1.15; letter-spacing:.3px; }
+.fb-coach-how{ font-family:var(--body,system-ui); font-size:clamp(13px,3.4vw,15px); line-height:1.3; color:var(--fb-amber,#f2a03d); font-weight:700; }
+.fb-coach-how::before{ content:"\25B6\FE0E  "; font-size:.8em; }
+.fb-coach-out{ opacity:0; transform:translateX(-50%) translateY(-8px); }
+@keyframes fb-coach-in{ from{ transform:translateX(-50%) translateY(10px); } }   /* position only: a stalled animation (a background tab, a throttled timeline) must still SHOW the box */
+/* placed in free space beside the board by coach-layer.js (data-fb-at = above|below|left|right) */
+.fb-coach.fb-coach-at{ transform:none; animation-name:fb-coach-in-at; }
+.fb-coach.fb-coach-at.fb-coach-out{ transform:translateY(-8px); }
+.fb-coach.fb-coach-tight{ padding:5px 12px 6px; gap:1px; border-radius:10px; box-shadow:3px 3px 0 0 rgba(0,0,0,.45); }
+.fb-coach-tight .fb-coach-goal{ font-size:clamp(15px,4vw,18px); }
+.fb-coach-tight .fb-coach-how{ font-size:clamp(12px,3.2vw,13px); }
+@keyframes fb-coach-in-at{ from{ transform:translateY(10px); } }
+@media (prefers-reduced-motion: reduce){ .fb-coach{ animation:none; transition:none; } }
+</style>
+<style id="fb-hand-css">
+/* FinnBots FIRST MOVE — the finger drawn over the board (templates/hand-layer.js) */
+.fb-hand{ position:fixed; left:0; top:0; z-index:79; width:0; height:0; pointer-events:none; opacity:0; transition:opacity .2s; }
+.fb-hand svg{ position:absolute; left:-17px; top:-4px; filter:drop-shadow(0 3px 4px rgba(0,0,0,.5)); transition:transform .12s; transform-origin:17px 4px; }
+.fb-hand i{ position:absolute; left:-24px; top:-24px; width:48px; height:48px; box-sizing:border-box; border-radius:50%; border:4px solid var(--fb-amber,#f2a03d); background:rgba(242,160,61,.3); transition:transform .12s, opacity .12s; }
+.fb-hand b{ position:absolute; min-width:58px; box-sizing:border-box; padding:12px 14px; border-radius:12px; background:#fff; color:#1d1722; border:3px solid #1d1722; border-bottom-width:7px; font:700 24px/1 var(--body,system-ui); text-align:center; white-space:nowrap; transition:transform .1s; }
+</style>
 </head>
 <body>
   <div class="wrap">
@@ -1637,7 +1681,7 @@ if(!HEADLESS){
   function idleForPaid(){ s=freshRun(); resetUi(); active=false; }
   function resumeFree(){ s=freshRun(); resetUi(); active=true; prevPhase='play'; overO.classList.remove('show'); }
   /* the first move, for the finger that shows it (hand-layer.js): the first Bot the clue proves */
-  function hint(){ if (!canAct() || s.level || s.proved || s.lives<HEARTS) return null; const o=bits(provable(s)); if (!o.length || o.includes(s.sel)) return null; const b=cell(cur(s).path.find(p=>o.includes(p))); return { tap:[(b.x+b.w/2)/RUN.w,(b.y+b.h/2)/RUN.h] }; }
+  function hint(){ if (!canAct() || s.level || s.proved || s.lives<HEARTS) return null; const o=bits(provable(s)); if (!o.length || o.includes(s.sel)) return null; const b=cell(cur(s).path.find(p=>o.includes(p))); return { tap:[[(b.x+b.w/2)/RUN.w,(b.y+b.h/2)/RUN.h]] }; }
   window.WHOBOTEngine = { hint:hint, start:startRun, idle:idleForPaid, resumeFree:resumeFree, state:()=>s, shareResult, shareSecrets };
   function endRun(){ active=false; syncHUD();
     const res={ score:s.score|0, cases:okCases()|0, bots:provedAll()|0, timeMs:Math.round(s.timeMs), won:s.won };
@@ -2628,6 +2672,238 @@ if(!HEADLESS){
   }catch(e){ /* an ending screen must never break a game */ }
 })();
 </script>
+<script id="fb-share-result" data-fb-title="WHOBOT" data-fb-play="https://whobot.finnstergram.com/">
+/* ==========================================================================
+   FinnBots SHARE-YOUR-RESULT LAYER — the daily run, told to a friend.
+   Founder, 2026-11-23: "1 - 3 approved" then "all The six approaches are
+   approved" (brief: factory/growth/briefs/share-your-result.md).
+
+   SOURCE OF TRUTH. Injected by apply-share-result.js as
+   <script id="fb-share-result" data-fb-title="..."> just after the outro
+   layer, so the engine, the seed layer and the ending screen all exist when it
+   binds. Never hand-edit a game's copy: edit this file and re-run.
+
+   WHAT IT DOES. When a DAILY run ends (today's seed, not practice, not a paid
+   entry's private run), the ending screen gains one quiet panel: a short,
+   spoiler-free card and one button. The button opens the device's own share
+   sheet (navigator.share); where there is none it copies the card
+   (navigator.clipboard). That is all.
+
+   WHAT IT NEVER DOES (the children rule, MONETISATION-BRIEF.md):
+     - no urgency, no streak, nothing random, nothing paid, no wallet;
+     - nothing is sent by us — the player's own device shares, or nothing does;
+     - never the answer. The card's words come from the ENGINE's own
+       shareResult(state), which returns counts and colours only; the gate
+       (verify-share-result.js) plays a real run and fails a card holding any
+       of the run's secrets or any word outside a small vocabulary.
+
+   THE ONE PER-GAME PIECE, and why it lives in the engine. Only the engine knows
+   which parts of its run are safe to tell (BOTWORD: how many words, in how many
+   guesses — never the words). So each game opts in by exporting
+       shareResult(s) -> { lines: [ '4 of 10 words · 1,800 points', '🟨🟨🟨🟨🟥⬜…' ] }
+       shareSecrets(s) -> [ 'abide', 'stone', … ]   (what must never appear)
+   on its <GameId>Engine (and in its HEADLESS exports). A game without
+   shareResult gets no panel: this layer stays dark rather than guess.
+
+   THE LINK carries the play counter's per-post tag, share-<game>, so the
+   review can count players who arrive from a shared result. The analytics
+   layer removes the tag from the address bar on arrival, so a shared link is
+   never passed on with someone else's tag.
+   ========================================================================== */
+(function(){
+  try{
+    var $ = function(id){ return document.getElementById(id); };
+    var overlay = $('overOverlay'), card = $('overCard');
+    /* HARD dependencies (check-layers.js reads this guard). */
+    if(!overlay || !card) return;
+
+    var ME = document.getElementById('fb-share-result');
+    var TITLE = (ME && ME.getAttribute('data-fb-title')) || '';
+    /* the shared link opens the GAME, straight into today's puzzle (Founder-approved CW-1124-1, 24 Nov: a share link that lands
+       on a card page loses the first-time player) — the play URL comes from games.json via apply-share-result.js */
+    var PLAY = (ME && ME.getAttribute('data-fb-play')) || '';
+
+    function engine(){
+      for(var k in window){
+        if(!/Engine$/.test(k)) continue;
+        try{ var o = window[k]; if(o && typeof o.state === 'function' && typeof o.shareResult === 'function') return o; }catch(e){}
+      }
+      return null;
+    }
+    /* the game's canonical page (apply-share.js writes it): finnstergram.com/games/<name>/ */
+    function pageUrl(){
+      var l = document.querySelector('link[rel="canonical"]');
+      var u = (l && l.getAttribute('href')) || '';
+      if(!/^https:\/\/finnstergram\.com\/games\/[a-z0-9-]+\/$/.test(u)) return '';
+      return u;
+    }
+    /* the counter's per-post id: 2-10 of a-z/0-9 (analytics POST_TAG) */
+    function tagFor(u){
+      var seg = (/\/games\/([a-z0-9-]+)\/$/.exec(u) || [])[1] || '';
+      var id = seg.replace(/[^a-z0-9]/g, '').slice(0, 10);
+      return id.length >= 2 ? 'share-' + id : '';
+    }
+    function daily(){
+      var F = window.FB_SEED;
+      return !!(F && F.daily && !F.inPaid);
+    }
+    function ended(st){ return !!st && (st.phase === 'dead' || st.phase === 'won'); }
+    function shown(){
+      if(overlay.hidden) return false;
+      if(overlay.classList && overlay.classList.contains('hidden')) return false;
+      if(overlay.classList && overlay.classList.contains('show')) return true;
+      return !!(overlay.style && overlay.style.display && overlay.style.display !== 'none');
+    }
+
+    /* the card: what the player will share. null = no panel. */
+    function build(){
+      if(!TITLE || !shown() || !daily()) return null;
+      var e = engine(); if(!e) return null;
+      var st = e.state(); if(!ended(st)) return null;
+      var r = e.shareResult(st);
+      if(!r || !r.lines || !r.lines.length) return null;
+      var tag = tagFor(pageUrl());
+      if(!tag || !/^https:\/\/[a-z0-9-]+\.finnstergram\.com\/$/.test(PLAY)) return null;
+      var F = window.FB_SEED;
+      var head = 'FinnBots ' + TITLE + ' · ' + F.dayKey();
+      var link = PLAY + '?from=' + tag;
+      var body = [head].concat(r.lines.map(String));
+      keep(r.lines.filter(function(l){ return / points$/.test(l); })[0] || r.lines[0]);   /* the score line (TONBOT's first line is its category) */
+      return { head: head, lines: r.lines.map(String), link: link, text: body.join('\n'), full: body.join('\n') + '\n' + link };
+    }
+
+    /* TODAY'S THREE (22 Dec 2026, lever "players who come back"): one daily puzzle from each group, picked by UTC day exactly as
+       site.js picks them. When a daily run ends, its first result line is kept in ONE cookie on .finnstergram.com, for today only,
+       so the three games and the site can say "2 of 3 done", point to the next one and offer one card for all three.
+       Nothing is sent to us; no streak, nothing lost for a missed day. apply-layout.py reads the next line: it is the one list. */
+    var THREE = 'botword,groupbot,rarebot,betweenbot|tonbot,flagbot,globot,whenbot|sumbot,sortbot,golfbot';
+    var mem = {}, ME_ID = (/^https:\/\/([a-z0-9-]+)\./.exec(PLAY) || [])[1] || '';
+    function todays(){
+      var D = Math.floor(Date.parse(window.FB_SEED.dayKey() + 'T00:00:00Z') / 864e5);
+      return THREE.split('|').map(function(g, i){ var a = g.split(','); return a[(D + (i ? Math.floor(D / (2 * i + 1)) : 0)) % a.length]; });
+    }
+    function book(){
+      var out = {}, day = window.FB_SEED.dayKey(), k;
+      try{ var m = /(?:^|;\s*)fb-day=([^;]*)/.exec(document.cookie || ''), j = m && JSON.parse(decodeURIComponent(m[1])); if(j && j.d === day && j.r) out = j.r; }catch(e){}
+      for(k in mem) if(mem[k].d === day) out[k] = mem[k].l;
+      return out;
+    }
+    function keep(line){
+      if(!ME_ID || THREE.split(/[|,]/).indexOf(ME_ID) < 0) return;
+      var day = window.FB_SEED.dayKey(), b = book(); line = String(line).slice(0, 60);
+      if(b[ME_ID] === line) return;
+      mem[ME_ID] = { d: day, l: line }; b[ME_ID] = line;
+      try{
+        var left = Math.max(60, Math.floor((Date.parse(day + 'T00:00:00Z') + 864e5 - Date.now()) / 1000));
+        document.cookie = 'fb-day=' + encodeURIComponent(JSON.stringify({ d: day, r: b })) + '; Path=/; Max-Age=' + left + '; SameSite=Lax' +
+          (/(^|\.)finnstergram\.com$/.test(location.hostname) ? '; Domain=finnstergram.com' : '') + (location.protocol === 'https:' ? '; Secure' : '');
+      }catch(e){}
+    }
+    function set(){
+      var b = book(), ids = todays(), done = ids.filter(function(id){ return typeof b[id] === 'string'; });
+      var next = ids.filter(function(id){ return done.indexOf(id) < 0 && id !== ME_ID; })[0] || '';
+      var text = "FinnBots Today's three · " + window.FB_SEED.dayKey() + '\n' + ids.map(function(id){ return id.toUpperCase() + ' · ' + b[id]; }).join('\n');
+      var link = 'https://finnstergram.com/daily-puzzle-games/?from=share-three';
+      return { n: done.length, next: next, all: done.length === 3, text: text, link: link, full: text + '\n' + link };
+    }
+
+    var css = document.createElement('style');
+    css.id = 'fb-share-css';
+    css.textContent =
+      '.fb-share{margin:14px auto 0;max-width:340px;text-align:center}' +
+      /* mid-grey tints and currentColor: legible on the cream card AND in night mode */
+      '.fb-share-card{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:rgba(127,127,127,.10);' +
+      'border:1px solid rgba(127,127,127,.35);color:inherit;text-align:left;white-space:pre-wrap;word-break:break-word;' +
+      'font:600 13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}' +
+      '.fb-share-btn{appearance:none;cursor:pointer;border:2px solid currentColor;background:transparent;color:inherit;' +
+      'border-radius:999px;padding:10px 18px;min-height:44px;font:inherit;font-weight:800;letter-spacing:.03em}' +
+      'a.fb-share-btn{display:inline-block;text-decoration:none;line-height:20px;box-sizing:border-box}.fb-three{margin:14px 0 8px;font-weight:800}' +
+      '.fb-share-btn:focus-visible{outline:2px solid #3a6ff7;outline-offset:2px}' +
+      '.fb-share-note{min-height:1.2em;margin-top:6px;font-size:12px;opacity:.75}';
+    (document.head || document.documentElement).appendChild(css);
+
+    var box = null, again = null, last = '', mine = false;
+    function remove(){ if(box && box.parentNode) box.parentNode.removeChild(box); if(again && again.parentNode) again.parentNode.removeChild(again); box = again = null; last = ''; }
+    /* ANOTHER PUZZLE (22 Dec 2026): the ending has just shown today's answers and "retry" deals that same puzzle, so a player who wants
+       more had nothing new to play. This starts a practice puzzle, beside retry. Today's result is already kept; the next visit
+       opens on today's again (nothing is stored). RAREBOT carries its own button (fb-keep-btn). */
+    /* a ranked entry is always today's puzzle: leaving for the Paid side ends the practice this button began */
+    document.addEventListener('click', function(ev){
+      var t = ev.target && ev.target.closest && ev.target.closest('#modePaid');
+      if(t && mine){ mine = false; try{ window.FB_SEED.practice(false); }catch(e){} }
+    }, true);
+    function more(){
+      var retry = document.getElementById('retryBtn');
+      if(!retry || document.getElementById('fb-keep-btn') || !window.FB_SEED.usesRandom()) return;
+      again = document.createElement('button'); again.type = 'button'; again.id = 'fbAgainBtn'; again.className = 'btn';
+      again.style.cssText = 'min-height:44px;margin:12px 4px 0;background:#f2a03d;color:#1b1530'; again.textContent = 'Play a new puzzle';
+      again.addEventListener('click', function(ev){ try{ ev.stopPropagation(); }catch(e){} window.FB_SEED.practice(true); mine = true; remove(); retry.click(); });
+      retry.insertAdjacentElement('afterend', again);
+    }
+    function render(c){
+      var t3 = set(), key = c.full + '|' + t3.n + t3.next;
+      if(box && last === key) return;
+      remove();
+      box = document.createElement('div');
+      box.className = 'fb-share'; box.id = 'fbShare';
+      var pre = document.createElement('pre');
+      pre.className = 'fb-share-card'; pre.id = 'fbShareCard';
+      pre.textContent = c.text;
+      var canShare = !!(navigator.share);
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'fb-share-btn'; btn.id = 'fbShareBtn';
+      btn.textContent = canShare ? 'Share your result' : 'Copy your result';
+      var note = document.createElement('div');
+      note.className = 'fb-share-note'; note.id = 'fbShareNote'; note.setAttribute('aria-live', 'polite');
+      btn.addEventListener('click', function(ev){
+        try{ ev.stopPropagation(); }catch(e){}
+        go(c, note);
+      });
+      box.appendChild(pre); box.appendChild(btn); box.appendChild(note);
+      var line = document.createElement('div'); line.className = 'fb-three'; line.id = 'fbThree';
+      line.textContent = t3.all ? "Today's three: all done!" : "Today's three: " + t3.n + ' of 3 done';
+      box.appendChild(line);
+      var act = document.createElement(t3.all ? 'button' : 'a'); act.className = 'fb-share-btn'; act.id = 'fbThreeBtn';
+      if(t3.all){
+        act.type = 'button'; act.textContent = canShare ? 'Share all three' : 'Copy all three';
+        act.addEventListener('click', function(ev){ try{ ev.stopPropagation(); }catch(e){} go(t3, note); });
+      } else { act.href = 'https://' + t3.next + '.finnstergram.com/?from=site-three'; act.textContent = 'Next: ' + t3.next.toUpperCase(); }
+      box.appendChild(act);
+      card.appendChild(box); more();
+      last = key;
+    }
+    function copy(c, note){
+      try{
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(c.full).then(function(){ note.textContent = 'Copied. Paste it anywhere.'; },
+                                                     function(){ note.textContent = 'Could not copy on this device.'; });
+          return;
+        }
+      }catch(e){}
+      note.textContent = 'Could not copy on this device.';
+    }
+    function go(c, note){
+      if(navigator.share){
+        try{
+          var p = navigator.share({ title: 'FinnBots ' + TITLE, text: c.text, url: c.link });
+          if(p && p.then) p.then(function(){}, function(err){ if(!err || err.name !== 'AbortError') copy(c, note); });
+          return;
+        }catch(e){}
+      }
+      copy(c, note);
+    }
+
+    function tick(){
+      try{ var c = build(); if(c) render(c); else if(box) remove(); }catch(e){ remove(); }
+    }
+    if(typeof MutationObserver === 'function'){
+      try{ new MutationObserver(function(){ setTimeout(tick, 0); }).observe(overlay, { attributes: true, attributeFilter: ['class', 'style', 'hidden'] }); }catch(e){}
+    }
+    setInterval(tick, 700);
+    tick();
+  }catch(e){}
+})();
+</script>
 <script id="fb-family">
 /* ==========================================================================
    FinnBots FAMILY CODEC — the one on-device play record, read and written.
@@ -3281,6 +3557,255 @@ var FB_FAMILY_CODEC = (function(){
     new MutationObserver(tidy).observe(ov, { childList:true, subtree:true, characterData:true });   /* a cancelled payment puts the Play words back */
     }
   }catch(e){ /* stickiness must never break a game */ }
+})();
+</script>
+<script id="fb-hand">
+/* FinnBots FIRST MOVE — a finger on the board that makes the first move for you to copy (26 Dec 2026).
+   22 games told a new player what to do only in words above the board. This draws the move itself, over the live board,
+   until the first touch or key. A puzzle works its own move out (Engine.hint(), so it is right for today's board); a
+   steering game carries one swipe on this tag. If a puzzle's first touch did nothing, the finger comes back after 6 s.
+   Drawing only: it never takes a touch (pointer-events none), never shows in a Paid run or on a wallet return.
+   SOURCE OF TRUTH: this file + hand-moves.json, injected by apply-hand.js, pinned by verify-game.js, driven by check-hand.js. */
+(function () {
+  'use strict';
+  var tag = document.getElementById('fb-hand'), W = window;
+  var q = ''; try { q = W.location.search || ''; } catch (e) { /* no location: carry on */ }
+  if (!tag || !W.requestAnimationFrame || !document.querySelectorAll || /[?&](phantom_action=|src=browse\b)/.test(q)) return;
+  var touch = tag.getAttribute('data-fb-touch') || '', key = tag.getAttribute('data-fb-key') || '';
+  var coarse = false, still = false;
+  try { coarse = matchMedia('(pointer: coarse)').matches; still = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* desktop */ }
+  function engine() { for (var k in W) if (/Engine$/.test(k) && W[k] && typeof W[k].hint === 'function') return W[k]; return null; }
+  function board() {
+    var best = null, area = 0;
+    [].slice.call(document.querySelectorAll('canvas')).forEach(function (c) {
+      var r = c.getBoundingClientRect(), a = r.width * r.height; if (a > area && r.width > 100) { best = r; area = a; } });
+    return best;
+  }
+  /* the move, in screen pixels: { how:'tap'|'drag'|'key', at:[[x,y],…] }, or null when there is nothing to show */
+  function move() {
+    if (document.body.classList.contains('mode-paid') || document.querySelector('.overlay.show')) return null;
+    var r = board(), h = null, e = engine(); if (!r) return null;
+    if (e) { try { h = e.hint(); } catch (x) { h = null; } if (!h) return null; }
+    else if (coarse && touch) h = { drag: touch.split(' ').map(function (p) { return p.split(',').map(Number); }) };
+    else if (!coarse && key) return { how: 'key', key: key, at: [[r.left + r.width / 2, r.top + r.height * 0.62]] };
+    else return null;
+    var at = (h.tap || h.drag).map(function (p) {
+      if (typeof p === 'string') { var b = document.querySelector(p), c = b && b.getBoundingClientRect(); return c && c.width ? [c.left + c.width / 2, c.top + c.height / 2] : null; }
+      return [r.left + p[0] * r.width, r.top + p[1] * r.height]; }).filter(Boolean);
+    return at.length ? { how: h.tap ? 'tap' : 'drag', at: at } : null;
+  }
+  var box = document.createElement('div'); box.className = 'fb-hand'; box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = '<i></i><svg viewBox="0 0 40 48" width="40" height="48"><path d="M13 4a4 4 0 0 1 8 0v15l10 3c4 1 6 4 5 8l-2 9c-1 5-4 8-9 8h-6c-4 0-6-2-8-5L3 30c-2-4 3-7 6-4l4 4z" fill="#fff" stroke="#1d1722" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+  var ring = box.firstChild, svg = box.lastChild, cap = null, t0 = 0, on = true, gone = false, timer = 0;
+  document.body.appendChild(box);
+  function put(x, y, down, o) { box.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)'; box.style.opacity = o;
+    svg.style.transform = down ? 'scale(.88)' : 'translate(5px,7px)'; ring.style.opacity = down ? 1 : 0; ring.style.transform = 'scale(' + (down ? 1 : .4) + ')'; }
+  function frame(t) {
+    if (gone) return; requestAnimationFrame(frame);
+    var m = on ? move() : null; if (!m) { box.style.opacity = 0; t0 = 0; return; }
+    if (!t0) t0 = t + 500; var p = Math.max(0, t - t0), A = m.at, n = A.length;
+    if (m.how === 'key') { if (!cap) { cap = document.createElement('b'); cap.textContent = m.key; box.appendChild(cap); svg.style.display = 'none'; ring.style.display = 'none'; }
+      put(A[0][0], A[0][1], false, 1); cap.style.transform = 'translate(-50%,-50%) scale(' + (!still && p % 1100 > 800 ? .86 : 1) + ')'; return; }
+    if (still) { put(A[0][0], A[0][1], true, 1); return; }
+    if (m.how === 'tap') { var S = 750, all = n * S + 900, u = p % all, i = Math.min(n - 1, Math.floor(u / S)), v = Math.min(1, (u - i * S) / S), a = A[Math.max(0, i - 1)], b = A[i], g = Math.min(1, v / .5); g = g * g * (3 - 2 * g);
+      put(a[0] + (b[0] - a[0]) * g, a[1] + (b[1] - a[1]) * g, v > .55 && v < .95, u > all - 300 ? 0 : 1); return; }
+    var len = [0], k; for (k = 1; k < n; k++) len.push(len[k - 1] + Math.hypot(A[k][0] - A[k - 1][0], A[k][1] - A[k - 1][1]));
+    var T = Math.max(700, Math.min(2200, len[n - 1] * 7)), full = T + 1100, w = p % full, d = len[n - 1] * Math.max(0, Math.min(1, (w - 350) / T));
+    for (k = 1; k < n - 1 && len[k] < d; k++); var f = n < 2 ? 0 : (d - len[k - 1]) / ((len[k] - len[k - 1]) || 1), P = A[k - 1], Q = A[Math.min(k, n - 1)];
+    put(P[0] + (Q[0] - P[0]) * f, P[1] + (Q[1] - P[1]) * f, w > 200 && w < T + 500, w > T + 750 ? 0 : 1);
+  }
+  requestAnimationFrame(frame);
+  function acted(ev) { if (!ev.isTrusted) return; on = false; clearTimeout(timer);
+    if (engine()) timer = setTimeout(function () { if (move()) { on = true; t0 = 0; } else end(); }, 6000); else end(); }
+  function end() { gone = true; if (box.parentNode) box.parentNode.removeChild(box);
+    ['pointerdown', 'keydown'].forEach(function (n) { document.removeEventListener(n, acted, true); }); }
+  ['pointerdown', 'keydown'].forEach(function (n) { document.addEventListener(n, acted, true); });
+  W.__fbHand = { move: move, showing: function () { return !gone && on && box.style.opacity === '1'; } };
+})();
+</script>
+<script id="fb-coach" data-fb-goal="Work out who is good and who is a Rogue" data-fb-touch="Tap a Bot, then GOOD BOT or ROGUE" data-fb-keys="Arrows to move, G for good, R for Rogue" data-fb-gesture="native">
+/* FinnBots COACH LAYER — the first 30 seconds (brief 1, 2026-10-27).
+   Founder: "First 30 seconds of each of the six: starts instantly, the goal is obvious without reading, the first
+   death/win feels good." Before this, a first-time player landed on a 115-193 word How to play card and had to read
+   it and tap Got it before anything moved — on a phone, the whole screen.
+
+   What it does, once, at load:
+   1. If the game's boot opened its rules card (#rulesOverlay.show), close it the way a player's Got it does — by
+      clicking #rulesClose, so the game's own close handler runs — and drop the focus that handler puts on the info
+      button (a Space press would otherwise open the card again). The full rules stay one tap away behind the info
+      button; nothing in them is removed.
+   2. Show TWO lines beside the live game (3. below says where): the goal and the one control, from the site's own data
+      (website/data/games.json `short` + `controls`, written onto this tag by apply-coach.js). It never blocks a tap
+      (pointer-events: none) and it fades on the first touch, click or key, or after 9 seconds.
+   It does nothing on a wallet return (?phantom_action= or ?src=browse): that path belongs to the wallet layer.
+   SOURCE OF TRUTH: this file + coach-layer.css, injected by apply-coach.js, pinned by verify-game.js, driven by
+   verify-coach.js. Never hand-edit a game's copy. */
+(function () {
+  'use strict';
+  var tag = document.getElementById('fb-coach');   /* its own tag carries the words; no tag, no words — never a reason to stop */
+  var at = function (k) { return (tag && tag.getAttribute(k)) || ''; };
+  var q = '';
+  try { q = window.location.search || ''; } catch (e) { /* no location: carry on */ }
+  if (/[?&](phantom_action=|src=browse\b)/.test(q)) return;
+  var goal = at('data-fb-goal'), touch = at('data-fb-touch'), keys = at('data-fb-keys');
+
+  /* 1. the rules card the boot opened: closed as Got it would close it */
+  var rules = document.getElementById('rulesOverlay');
+  function closeBootRules() {
+    if (!rules || !rules.classList.contains('show')) return false;
+    var btn = document.getElementById('rulesClose');
+    if (btn && btn.click) btn.click();
+    if (rules.classList.contains('show')) rules.classList.remove('show');
+    var info = document.getElementById('infoBtn');
+    if (info && document.activeElement === info && info.blur) info.blur();
+    return true;
+  }
+  closeBootRules();
+  /* a game that opens the card a moment after boot (a deferred init) is closed too — within the first 1.5 s only,
+     so a player who opens it on purpose later is never overruled */
+  var watch = null;
+  if (rules && window.MutationObserver) {
+    watch = new MutationObserver(function () { closeBootRules(); });
+    watch.observe(rules, { attributes: true, attributeFilter: ['class'] });
+    var unwatch = function () { if (watch) { watch.disconnect(); watch = null; } };
+    setTimeout(unwatch, 1500);
+    /* a player who presses the info button inside that 1.5 s asked for the card: it stays open (22 Dec 2026, newcomer.js:
+       on 6 of 12 games "How to play" did nothing when pressed straight away) */
+    var ask = document.getElementById('infoBtn');
+    if (ask && ask.addEventListener) ask.addEventListener('click', unwatch, true);
+  }
+
+  /* 1b. a START CARD at boot (2026-11-22 first-minute sweep: Bot Merge's 60-word "Tap to start" card and Mr Bot's
+     "Start shift" card sat over the board — one more card to read and dismiss, which the coach exists to remove).
+     If the game shows a FREE start card (#startCard whose button is not a paid/wallet one), it is hidden and the game's
+     own start button is pressed on the player's first touch on the game. A touch on any other button (Free/Paid, ⓘ)
+     brings the card back untouched. Never on a wallet return (returned above). */
+  (function () {
+    var sc = document.getElementById('startCard'), sb = sc && sc.querySelector('button');
+    if (!sc || !sb || /oil|paid|wallet|connect|25/i.test(sb.textContent || '')) return;
+    var ov = sc.closest ? (sc.closest('.overlay') || sc) : sc;
+    var vis = function (e) { try { var r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; } catch (x) { return false; } };
+    if (!vis(sb)) return;
+    var prev = ov.style.display; ov.style.display = 'none'; ov.setAttribute('data-fb-autostart', '1');
+    var arm = function (e) {
+      if (!e.isTrusted) return;
+      ['pointerdown', 'keydown'].forEach(function (ev) { document.removeEventListener(ev, arm, true); });
+      ov.style.display = prev; ov.removeAttribute('data-fb-autostart');
+      var t = e.target, isUi = t && t.closest && t.closest('button, a, input, select, [role=button], .modebar');
+      if (!isUi && sb.click) sb.click();
+    };
+    ['pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, arm, true); });
+  })();
+
+  /* 2. the goal + the one control, over the live game */
+  if (!goal) return;
+  var coarse = false;
+  try { coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches; } catch (e) { /* desktop */ }
+  /* a tablet keeps the direction keys on screen and has no swipe layer (stickiness.js section 8), so a "layer" game says
+     "Arrows to run and climb" there, never "Swipe" (PE-2026-12-25-tablet-coach-swipe) */
+  if (coarse && at('data-fb-gesture') === 'layer' && Math.min(innerWidth, innerHeight) >= 600) touch = touch.replace(/^Swipe\b/, 'Arrows');
+  var hint = (coarse ? touch : keys) || touch || keys;
+  var box = document.createElement('div');
+  box.className = 'fb-coach';
+  box.setAttribute('role', 'status');
+  box.setAttribute('aria-live', 'polite');
+  var g = document.createElement('b'); g.className = 'fb-coach-goal'; g.textContent = goal; box.appendChild(g);
+  if (hint) { var h = document.createElement('span'); h.className = 'fb-coach-how'; h.textContent = hint; box.appendChild(h); }
+  document.body.appendChild(box);
+
+  /* 3. WHERE: in free space, never over the game (2026-11-20 — measured on every game: at phone size the box covered the
+     top 44-93px of the board on 31 of 37 games — SUMBOT's target, BOTWORD's first row, BOTMAN's maze — while 80-220px of
+     the screen above or below the board sat empty; on laptop and landscape it covered every board, with the room BESIDE
+     it). The board is the largest canvas on screen. Bands are tried in order — above it, below it, left, right — and a
+     spot is free only when every sampled point hits the page's own background (body, or a wrapper as big as a third of
+     the screen): never the board, the top bar, a control or a word — the full box first, then a SLIM one. No free spot
+     (a tablet, where the board fills the screen): the slim box over the top bar (data-fb-at="bar"). Only if even that
+     would touch the board does it sit over the game — as high as it goes, over the board's top edge, never its middle —
+     and says so (data-fb-at="over"); verify-coach --screen measures how much of the board it covers. */
+  function board() {
+    var best = null, area = 0;
+    [].slice.call(document.querySelectorAll('canvas')).forEach(function (c) {
+      var r = c.getBoundingClientRect(), a = r.width * r.height;
+      if (a > area && r.width > 100 && r.height > 100 && r.bottom > 0 && r.top < innerHeight) { best = r; area = a; }
+    });
+    return best;
+  }
+  function free(x, y, w, h) {
+    var W = innerWidth, H = innerHeight, big = W * H / 3;
+    if (x < 0 || y < 0 || x + w > W || y + h > H) return false;
+    for (var i = 0; i < 5; i++) for (var j = 0; j < 3; j++) {
+      var px = x + 2 + (w - 4) * i / 4, py = y + 2 + (h - 4) * j / 2, el = document.elementFromPoint(px, py);
+      if (!el || el === document.body || el === document.documentElement) continue;
+      if (el.tagName === 'CANVAS') return false;
+      var r = el.getBoundingClientRect();
+      if (r.width * r.height < big) return false;
+    }
+    return true;
+  }
+  function place() {
+    if (gone || !box.parentNode) return;
+    var c = board(); if (!c) return;
+    var W = innerWidth, H = innerHeight, cx = (c.left + c.right) / 2, cy = (c.top + c.bottom) / 2;
+    var bands = [
+      { x0: 0, x1: W, y0: 0, y1: c.top, ys: function (h, M) { return [c.top - M - h, (c.top - h) / 2, M]; } },
+      { x0: 0, x1: W, y0: c.bottom, y1: H, ys: function (h, M) { return [c.bottom + M, (c.bottom + H - h) / 2, H - M - h]; } },
+      { x0: 0, x1: c.left, y0: 0, y1: H, ys: function (h) { return [cy - h / 2, c.top, c.bottom - h]; } },
+      { x0: c.right, x1: W, y0: 0, y1: H, ys: function (h) { return [cy - h / 2, c.top, c.bottom - h]; } }
+    ];
+    box.style.visibility = 'hidden';
+    box.classList.add('fb-coach-at');
+    for (var t = 0; t < 2; t++) {                       /* the full box, then the slim one */
+      box.classList.toggle('fb-coach-tight', t === 1);
+      var M = t ? 4 : 8;
+      for (var b = 0; b < bands.length; b++) for (var mw = 420; mw >= 210; mw -= 105) {   /* wide, then narrower: a gap between two pads */
+        var B = bands[b], bw = B.x1 - B.x0 - 2 * M;
+        if (bw < 200 || B.y1 - B.y0 < 40) continue;
+        box.style.maxWidth = Math.min(bw, mw) + 'px'; box.style.left = '0px'; box.style.top = '0px';
+        var w = box.offsetWidth, h = box.offsetHeight;
+        if (h > B.y1 - B.y0 - 2 * M || h > (t ? 92 : 128)) continue;   /* never a tall thin column of words */
+        var x = b < 2 ? Math.max(B.x0 + M, Math.min(B.x1 - M - w, cx - w / 2)) : B.x0 + (B.x1 - B.x0 - w) / 2;
+        var ys = B.ys(h, M);
+        for (var k = 0; k < ys.length; k++) {
+          var y = Math.max(B.y0 + M, Math.min(B.y1 - M - h, ys[k]));
+          if (free(x, y, w, h)) { put(x, y, ['above', 'below', 'left', 'right'][b]); return; }
+        }
+      }
+    }
+    /* no free spot (a tablet: the board fills the screen, as it should): the slim box over the TOP BAR — the title and
+       the Free/Paid strip are covered for a few seconds, never the game. Allowed only if it stays off the board. */
+    box.style.maxWidth = Math.min(W - 8, 420) + 'px'; box.style.left = '0px'; box.style.top = '0px';
+    var w2 = box.offsetWidth, h2 = box.offsetHeight;
+    var x2 = Math.max(4, Math.min(W - 4 - w2, cx - w2 / 2));
+    if (c.top - 2 - h2 >= 2) { put(x2, Math.max(2, (c.top - h2) / 2), 'bar'); return; }
+    /* still no room: as high as it goes, so it covers the board's top EDGE (its frame) rather than its middle, and
+       says so — verify-coach --screen measures how much of the board it covers */
+    put(x2, 2, 'over');
+  }
+  function put(x, y, at) {
+    box.style.left = Math.round(x) + 'px'; box.style.top = Math.round(y) + 'px';
+    box.setAttribute('data-fb-at', at); box.style.visibility = '';
+  }
+  try { place(); } catch (e) { box.style.visibility = ''; }
+  var again = function () { try { place(); } catch (e) { box.style.visibility = ''; } };
+  if (window.requestAnimationFrame) requestAnimationFrame(again);
+  setTimeout(again, 300); setTimeout(again, 1200);
+  window.addEventListener('resize', again);
+  window.addEventListener('load', again);
+
+  var gone = false;
+  function hide() {
+    if (gone) return; gone = true;
+    window.removeEventListener('resize', again);
+    box.classList.add('fb-coach-out');
+    setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 400);
+    ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) { document.removeEventListener(ev, hide, true); });
+  }
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) { document.addEventListener(ev, hide, true); });
+  /* gone by itself after 9 s — unless the run is still WAITING for the first touch (stickiness.js section 6): then the
+     coach IS the start card, and taking it away would leave a frozen game with nothing saying what to do */
+  (function auto() { setTimeout(function () {
+    if (window.__fbHold && window.__fbHold.waiting && window.__fbHold.waiting()) return auto();
+    hide(); }, 9000); })();
 })();
 </script>
 <script id="fb-beacon">(function(){try{if(/(?:^|;\s*)fb-me=1(?:;|$)/.test(document.cookie||''))return;}catch(e){}var s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon','{"token": "b11bf18cfe07453484c01ca2d417e772"}');(document.body||document.documentElement).appendChild(s);})();</script>
