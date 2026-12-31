@@ -561,6 +561,9 @@ html.fb-swipe #padUL,html.fb-swipe #padUR,html.fb-swipe #padDL,html.fb-swipe #pa
     display:flex; align-items:flex-end; justify-content:space-between;
     background:none; pointer-events:none;
   }
+  /* the chassis says `body.is-portrait .controls{padding:2px 0}`, which outranked the line above: on 22 games the keys stood ON the edge of the screen,
+     and under the notch of a phone that has one (31 Dec 2026; check-controls.js, UNDER THE NOTCH) */
+  body .controls[class], body .actions[class]{ box-sizing:border-box; padding-left:max(var(--fb-safe-l),12px) !important; padding-right:max(var(--fb-safe-r),12px) !important; padding-bottom:max(var(--fb-safe-b),10px) !important; }
   .controls[class] > *, .actions[class] > *{ pointer-events:auto; }   /* the KEYS take touches, never the full-screen box (3 Dec: a stray comma gave the box itself auto, and in phone landscape it swallowed every touch on the board in 31 games) */
   .controls[class] .ctl, .actions[class] .ctl{ min-width:46px; min-height:46px; font-size:13px; }
   .controls[class] .ctl.fire, .actions[class] .ctl.fire{ width:54px; height:54px; font-size:10px; }
@@ -1594,7 +1597,7 @@ if(!HEADLESS){
     overO.classList.add('show'); document.getElementById('retryBtn').focus(); }
   document.getElementById('retryBtn').onclick=restart;
 
-  function UI0(){ return { cur:-1, keys:false, cheer:0, pop:null, seen:0 }; }
+  function UI0(){ return { heard:-1, at:-1, cur:-1, keys:false, cheer:0, pop:null, seen:0 }; }
   const elScore=document.getElementById('score'), elStat1=document.getElementById('stat1'), bg=document.getElementById('btnGood'), bb=document.getElementById('btnRogue');
   function syncHUD(){ elScore.textContent=pad(s.score,6); elStat1.textContent=mmss(s.runLeft); if (!bg || !bb) return;
     const rev=s.beat==='reveal', t=rev ? (!s.complete || s.level>=LEVELS.length-1 ? 'SEE RESULTS' : 'NEXT CASE') : 'GOOD BOT';
@@ -1639,7 +1642,12 @@ if(!HEADLESS){
     else if (st==='good'){ R(4,10,1,1,d); R(11,10,1,1,d); R(5,11,6,1,d); }
     else if (mouth===0) R(5,11,6,1,d); else if (mouth===1){ R(5,10,6,2,d); R(6,10,1,2,'#fff'); R(9,10,1,2,'#fff'); } else R(7,11,2,1,d);
   }
-  function drawCell(i, all){ const g=cur(s), b=cell(i), k=isKnown(s,i), show=k||all, bad=isRogue(s,i), q=isKnown(s,s.sel) && s.beat==='' ? g.clues[s.sel] : null, about=q && ((q.a|(q.b||0))>>i&1);
+  /* THE CLUE STAYS (31 Dec 2026): picking a grey Bot to answer wiped the clue off the screen, so the proof was gone at the moment it was needed. The panel now keeps
+     the last clue heard; in free play, when that one is not about the picked Bot, a clue already on the board that is */
+  function clueAt(){ const g=cur(s), i=s.sel, has=j => j>=0 && j<g.n && isKnown(s,j) && g.clues[j], on=j => ((g.clues[j].a|(g.clues[j].b||0))>>i&1);
+    if (isKnown(s,i)){ if (has(i)) ui.heard=i; return i; } const h=has(ui.heard) ? ui.heard : has(g.start) ? g.start : -1;
+    if (h>=0 && !on(h) && !s.noHints) for (let j=0;j<g.n;j++) if (has(j) && on(j)) return j; return h; }
+  function drawCell(i, all){ const g=cur(s), b=cell(i), k=isKnown(s,i), show=k||all, bad=isRogue(s,i), q=s.beat==='' && ui.at>=0 ? g.clues[ui.at] : null, about=q && ((q.a|(q.b||0))>>i&1);
     ctx.fillStyle = show ? (bad?C.badBg:C.goodBg) : C.card; rr(b.x,b.y,b.w,b.h,12); ctx.fill();
     if (all && !k){ ctx.fillStyle='rgba(14,21,29,.45)'; rr(b.x,b.y,b.w,b.h,12); ctx.fill(); }
     ctx.strokeStyle = s.sel===i && s.beat==='' ? '#fff' : about ? C.amber : show ? (bad?C.bad:C.good) : '#45566a'; ctx.lineWidth = s.sel===i && s.beat==='' ? 4 : about ? 4 : 2; if (about && s.sel!==i) ctx.setLineDash([10,6]); rr(b.x,b.y,b.w,b.h,12); ctx.stroke(); ctx.setLineDash([]);
@@ -1656,15 +1664,15 @@ if(!HEADLESS){
     if (rev){ head = R.ok ? 'CASE CLOSED! +'+R.pts : 'CASE LOST'; body = R.ok ? (R.clean ? 'Not one slip. Bot 2969 is saluting.' : 'Every Bot worked out.') : R.why==='time' ? 'The clock ran out. This is who was who.' : 'Out of hearts. This is who was who.'; }
     else if (s.msgT>0 && s.msg){ head='HMM'; body=s.msg; }
     else if (k){ const x=cell(i); head=g.names[i]+' SAYS'; body=g.clues[i] ? speak(g,g.clues[i]) : 'I have nothing to add. Ask the others!'; ctx.fillStyle='#fff'; ctx.beginPath(); const px=Math.max(40,Math.min(RUN.w-40,x.x+x.w/2)); ctx.moveTo(px-12,PY+1); ctx.lineTo(px,PY-13); ctx.lineTo(px+12,PY+1); ctx.fill(); ctx.fillStyle='#8a4a00'; }
-    else { head=g.names[i]+'?'; body='Good Bot or Rogue? Answer only when the clues prove it.'; }
+    else { head='IS '+g.names[i]+' GOOD OR A ROGUE?'; body=ui.at>=0 ? g.names[ui.at]+' said: '+speak(g,g.clues[ui.at]) : 'Answer only when the clues prove it.'; }
     ctx.fillText(head, 30, PY+36);
-    para(body, 30, PY+44, RUN.w-60, PH-(k&&!rev?68:50), 27, '700', '#16202b');
-    if (k && !rev && !(s.msgT>0 && s.msg)){ ctx.font='600 18px '+F; ctx.textAlign='left'; ctx.textBaseline='alphabetic'; ctx.fillStyle='#4a5561'; ctx.fillText(usedUp(s,i) ? 'You have used this clue up.' : 'It is about the dashed Bots.', 30, PY+PH-12); }
+    para(body, 30, PY+44, RUN.w-60, PH-((k||ui.at>=0)&&!rev?68:50), 27, '700', '#16202b');
+    if ((k || ui.at>=0) && !rev && !(s.msgT>0 && s.msg)){ ctx.font='600 18px '+F; ctx.textAlign='left'; ctx.textBaseline='alphabetic'; ctx.fillStyle='#4a5561'; ctx.fillText(!k ? 'Tap GOOD BOT or ROGUE once a clue proves it.' : usedUp(s,i) ? 'You have used this clue up.' : 'It is about the dashed Bots.', 30, PY+PH-12); }
     if (!rev && !s.noHints){ ctx.fillStyle='#16202b'; rr(HINT.x,HINT.y,HINT.w,HINT.h,17); ctx.fill(); ctx.fillStyle='#fff'; ctx.font='700 16px '+F; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('STUCK?', HINT.x+HINT.w/2, HINT.y+HINT.h/2+1); }
   }
   let lastT=0;
   function draw(){ ctx.setTransform(SS,0,0,SS,0,0); const t=performance.now(), d=Math.min(100,t-lastT); lastT=t; if (ui.cheer>0) ui.cheer-=d; if (ui.pop){ ui.pop.t+=d; if (ui.pop.t>260) ui.pop=null; }
-    drawTop(); const g=cur(s); ctx.fillStyle=C.bg; ctx.fillRect(0,RUN.top,RUN.w,RUN.h-RUN.top);
+    drawTop(); ui.at=clueAt(); const g=cur(s); ctx.fillStyle=C.bg; ctx.fillRect(0,RUN.top,RUN.w,RUN.h-RUN.top);
     ctx.fillStyle=C.muted; ctx.font='22px '+PX; ctx.textAlign='center'; ctx.textBaseline='middle';
     for (let x=0;x<g.c;x++){ const b=cell(x); ctx.fillText(String.fromCharCode(65+x), b.x+b.w/2, RUN.top+16); } for (let y=0;y<g.r;y++){ const b=cell(y*g.c); ctx.fillText(String(y+1), 17, b.y+b.h/2); }
     const shake = s.shakeT>0 && !reduce ? Math.sin(s.shakeT/22)*4 : 0; ctx.save(); ctx.translate(shake,0); for (let i=0;i<g.n;i++) drawCell(i, s.beat==='reveal'); ctx.restore(); drawPanel(); }
@@ -1701,7 +1709,7 @@ if(!HEADLESS){
   function idleForPaid(){ s=freshRun(); resetUi(); active=false; }
   function resumeFree(){ s=freshRun(); resetUi(); active=true; prevPhase='play'; overO.classList.remove('show'); }
   /* the first move, for the finger that shows it (hand-layer.js): the first Bot the clue proves */
-  function hint(){ if (!canAct() || s.level || s.proved || s.lives<HEARTS) return null; const o=bits(provable(s)); if (!o.length || o.includes(s.sel)) return null; const b=cell(cur(s).path.find(p=>o.includes(p))); return { tap:[[(b.x+b.w/2)/RUN.w,(b.y+b.h/2)/RUN.h]] }; }
+  function hint(){ if (!canAct() || s.level || s.proved || s.lives<HEARTS) return null; const o=bits(provable(s)); if (!o.length || o.includes(s.sel)) return null; const b=cell(cur(s).path.find(p=>o.includes(p))); return { tap:[(b.x+b.w/2)/RUN.w,(b.y+b.h/2)/RUN.h] }; }
   window.WHOBOTEngine = { hint:hint, start:startRun, idle:idleForPaid, resumeFree:resumeFree, state:()=>s, shareResult, shareSecrets };
   function endRun(){ active=false; syncHUD();
     const res={ score:s.score|0, cases:okCases()|0, bots:provedAll()|0, timeMs:Math.round(s.timeMs), won:s.won };
@@ -2623,9 +2631,19 @@ if(!HEADLESS){
        mrbot, on the card). Watch both, and re-ask the question rather than
        trusting which class moved. */
     var on = false;
+    /* ONE TAP, ONE THING (31 Dec 2026): the last tap of a run (SEE RESULTS, or a thumb still firing) was still down when the card opened under it, and the
+       card took the same tap: BETWEENBOT's SEE RESULTS went straight to another game, the result never seen. A tap counts here only if the finger came
+       down on the open card, a moment after it opened. Keys and scripts (detail 0) are left alone. */
+    var openedAt = 0, downAt = 0, GHOST_MS = 350;
+    try{
+      addEventListener('pointerdown', function(){ downAt = Date.now(); }, true);
+      overlay.addEventListener('click', function(e){
+        if(on && e.isTrusted && e.detail && downAt < openedAt + GHOST_MS){ e.preventDefault(); e.stopImmediatePropagation(); }
+      }, true);
+    }catch(e){}
     function evaluate(){
       var live = visible(overlay) && !attrHidden(card) && !isStartCard();
-      if(live && !on){ on = true; show(); }
+      if(live && !on){ on = true; openedAt = Date.now(); show(); }
       else if(!live && on){ on = false; hide(); }
     }
     try{
