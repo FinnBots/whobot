@@ -1312,10 +1312,10 @@ html.fb-swipe #padUL,html.fb-swipe #padUR,html.fb-swipe #padDL,html.fb-swipe #pa
       <h2 id="rulesTitle">HOW TO PLAY</h2>
       <ul class="rules">
         <li>Every Bot in the grid is a <b>GOOD BOT</b> or a <b>ROGUE</b>. Work out who is who.</li>
-        <li>One Bot is already known. Tap a known Bot to hear its <b>clue</b>. Every clue is true, even a Rogue's.</li>
-        <li>When the clues <b>prove</b> a Bot, tap it and press GOOD BOT or ROGUE. It then tells you something new.</li>
-        <li><b>Next to</b> counts all the way round, corners too. Rows are numbered, columns have letters.</li>
-        <li>A wrong answer or a guess costs a <b>heart</b>. Three hearts a case. There is <b>always</b> a Bot you can prove, so you never need to guess.</li>
+        <li>Tap a known Bot to hear its <b>clue</b>. Every clue is true, even a Rogue's.</li>
+        <li>Sure about a Bot? Tap it, then GOOD BOT or ROGUE. It gives you a new clue.</li>
+        <li><b>Touches</b> means all the way round, corners too. Rows are 1, 2, 3; columns are A, B, C.</li>
+        <li>A wrong answer costs a <b>heart</b>, and so does a guess. You have three. You <b>never</b> need to guess: one Bot can always be proved.</li>
         <li><b>Three new cases every day</b>: EASY, MEDIUM, HARD. Solve one with no slip and no help for a bonus. A perfect day scores <b>1,590</b>.</li>
         <li>On a keyboard: arrows to move, G for good, R for Rogue.</li>
       </ul>
@@ -1408,20 +1408,21 @@ const rowOf = (g, y) => { let m=0; for (let i=0;i<g.c;i++) m|=1<<(y*g.c+i); retu
 const colOf = (g, x) => { let m=0; for (let j=0;j<g.r;j++) m|=1<<(j*g.c+x); return m; };
 const bits = m => { const o=[]; for (let i=0;i<20;i++) if (m>>i&1) o.push(i); return o; };
 /* the words a Bot says for its clue */
-const rogues = k => k===0 ? 'no Rogues' : k===1 ? 'exactly 1 Rogue' : 'exactly '+k+' Rogues';
+/* the fewest plain words (2 Jan 2027, a player's written test: "clues hard to understand, too wordy") */
+const rogues = k => k===0 ? 'no Rogues' : k===1 ? '1 Rogue' : k+' Rogues', touch = k => k===0 ? 'No Rogue touches ' : k===1 ? '1 Rogue touches ' : k+' Rogues touch ';
 function speak(g, q){
   const nm=i=>g.names[i], L=x=>String.fromCharCode(65+x);
   switch (q.t){
-    case 'nb': return 'There '+(q.k===1?'is ':'are ')+rogues(q.k)+' next to me.';
+    case 'nb': return touch(q.k)+'me.';
     case 'row': return 'Row '+(q.i+1)+' has '+rogues(q.k)+'.';
     case 'col': return 'Column '+L(q.i)+' has '+rogues(q.k)+'.';
-    case 'of': return 'There '+(q.k===1?'is ':'are ')+rogues(q.k)+' next to '+nm(q.i)+'.';
-    case 'corner': return 'The four corners have '+rogues(q.k)+'.';
-    case 'all': return 'There are exactly '+q.k+' Rogues here in all.';
+    case 'of': return touch(q.k)+nm(q.i)+'.';
+    case 'corner': return 'The 4 corners have '+rogues(q.k)+'.';
+    case 'all': return 'There are '+q.k+' Rogues in all.';
     case 'more': return (q.row?'Row '+(q.i+1):'Column '+L(q.i))+' has more Rogues than '+(q.row?'row '+(q.j+1):'column '+L(q.j))+'.';
-    case 'even': return (q.row?'Row '+(q.i+1):'Column '+L(q.i))+' and '+(q.row?'row '+(q.j+1):'column '+L(q.j))+' have the same number of Rogues.';
-    case 'diff': return 'One of '+nm(q.i)+' and '+nm(q.j)+' is a Rogue. The other is good.';
-    case 'same': return nm(q.i)+' and '+nm(q.j)+' are the same: both good, or both Rogues.';
+    case 'even': return (q.row?'Row '+(q.i+1):'Column '+L(q.i))+' has as many Rogues as '+(q.row?'row '+(q.j+1):'column '+L(q.j))+'.';
+    case 'diff': return nm(q.i)+' or '+nm(q.j)+' is a Rogue. Not both.';
+    case 'same': return nm(q.i)+' and '+nm(q.j)+' match: both good or both Rogues.';
   }
   return 'Case closed!';
 }
@@ -1479,7 +1480,7 @@ function newRun(){
   const s={ phase:'play', beat:'', beatT:0, seed, cases:LEVELS.map(L=>deal(L,r)), level:0, results:[], runLeft:RUN_MS, timeMs:0, score:0, won:false, msg:'', msgT:0, shakeT:0, lives:HEARTS };
   open(s); return s;
 }
-function open(s){ const g=s.cases[s.level]; s.known=1<<g.start; s.lives=HEARTS; s.sel=g.start; s.tried=[]; s.helped=false; s.casePts=0; s.W=null; s.proved=0; }
+function open(s){ const g=s.cases[s.level]; s.known=1<<g.start; s.lives=HEARTS; s.sel=g.start; s.tried=[]; s.helped=false; s.casePts=0; s.warned=false; s.W=null; s.proved=0; }
 const cur = s => s.cases[s.level];
 const isRogue = (s, i) => !!(cur(s).sol>>i&1);
 const isKnown = (s, i) => !!(s.known>>i&1);
@@ -1488,6 +1489,8 @@ const inCase = s => s.phase==='play' && s.beat==='';
 function worlds(s){ const g=cur(s); if (s.W && s.Wk===s.known) return s.W; const o=[], qs=bits(s.known).map(i=>g.clues[i]).filter(Boolean);
   for (let m=0;m<1<<g.n;m++) if ((m&s.known)===(g.sol&s.known) && qs.every(q=>holds(q,m))) o.push(m); s.W=o; s.Wk=s.known; return o; }
 function provable(s){ const x=sure(worlds(s), cur(s).n); return (x.rogue|x.good)&~s.known; }
+/* does this ONE clue settle Bot i, with the Bots already known? (the panel says so BEFORE an answer: "IVY or BOLT is a Rogue" settles neither, and a heart went) */
+function alone(s, c, i){ const g=cur(s), q=g.clues[c], k=s.level+'|'+s.known+'|'+c; if (!q) return false; if (s.Ak!==k){ let and=-1, or=0; for (let m=0;m<1<<g.n;m++) if ((m&s.known)===(g.sol&s.known) && holds(q,m)){ and&=m; or|=m; } s.Ak=k; s.A=and|~or; } return !!(s.A>>i&1); }
 /* a clue is used up when everyone it speaks of is known */
 const usedUp = (s, i) => { const q=cur(s).clues[i]; return !q || !((q.a|(q.b||0))&~s.known); };
 function say(s, m, ms){ s.msg=m; s.msgT=ms||2600; }
@@ -1502,6 +1505,7 @@ function answer(s, i, rogue){
     if (s.known===(1<<g.n)-1){ if (s.lives===HEARTS && !s.helped){ const c=LEVELS[s.level].clean; s.score+=c; s.casePts+=c; } endCase(s,true,''); return { ok:true, done:true, clean:s.results[s.results.length-1].clean }; }
     return { ok:true, right:true }; }
   if (s.tried.includes(key)) return { ok:false, err:'You tried that. Look for another clue' };
+  if (!sureNow && !s.noHints && !s.warned){ s.warned=true; return { ok:false, soft:true, err:'Not proved yet, so no heart lost. Try another Bot.' }; }   /* free play: the first guess of a case only teaches */
   s.tried.push(key); s.lives--; s.shakeT=360;
   if (s.lives<=0){ endCase(s,false,'hearts'); return { ok:true, lost:true }; }
   return { ok:true, wrong:true, unproved:!sureNow };
@@ -1667,7 +1671,7 @@ if(!HEADLESS){
     else { head='IS '+g.names[i]+' GOOD OR A ROGUE?'; body=ui.at>=0 ? g.names[ui.at]+' said: '+speak(g,g.clues[ui.at]) : 'Answer only when the clues prove it.'; }
     ctx.fillText(head, 30, PY+36);
     para(body, 30, PY+44, RUN.w-60, PH-((k||ui.at>=0)&&!rev?68:50), 27, '700', '#16202b');
-    if ((k || ui.at>=0) && !rev && !(s.msgT>0 && s.msg)){ ctx.font='600 18px '+F; ctx.textAlign='left'; ctx.textBaseline='alphabetic'; ctx.fillStyle='#4a5561'; ctx.fillText(!k ? 'Tap GOOD BOT or ROGUE once a clue proves it.' : usedUp(s,i) ? 'You have used this clue up.' : 'It is about the dashed Bots.', 30, PY+PH-12); }
+    if ((k || ui.at>=0) && !rev && !(s.msgT>0 && s.msg)){ ctx.font='600 18px '+F; ctx.textAlign='left'; ctx.textBaseline='alphabetic'; ctx.fillStyle='#4a5561'; ctx.fillText(!k ? (s.noHints ? 'Tap GOOD BOT or ROGUE once a clue proves it.' : alone(s,ui.at,i) ? 'This clue settles it. GOOD BOT or ROGUE?' : 'This clue does not settle '+g.names[i]+'. Try another Bot.') : usedUp(s,i) ? 'You have used this clue up.' : 'It is about the dashed Bots.', 30, PY+PH-12); }
     if (!rev && !s.noHints){ ctx.fillStyle='#16202b'; rr(HINT.x,HINT.y,HINT.w,HINT.h,17); ctx.fill(); ctx.fillStyle='#fff'; ctx.font='700 16px '+F; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('STUCK?', HINT.x+HINT.w/2, HINT.y+HINT.h/2+1); }
   }
   let lastT=0;
@@ -1682,10 +1686,10 @@ if(!HEADLESS){
   function canAct(){ return active && inCase(s) && !rulesO.classList.contains('show'); }
   function inBeatNow(){ return active && s.phase==='play' && s.beat==='reveal' && s.beatT<REVEAL_MS-900 && !rulesO.classList.contains('show'); }
   function doPick(i){ s.msgT=0; if (select(s,i).ok) blip(isKnown(s,i)?640:520,0.04); }
-  function doHelp(){ const r=help(s); if (r.ok){ blip(700,0.08); say(s, 'Look at '+cur(s).names[r.i]+'. The clues can prove that one now.', 6000); } }
+  function doHelp(){ const r=help(s); if (r.ok){ blip(700,0.08); const g=cur(s), c=bits(s.known).find(c=>alone(s,c,r.i)); if (c!==undefined) ui.at=c; say(s, 'Look at '+g.names[r.i]+'. '+(c!==undefined ? g.names[c]+' gave it away: '+speak(g,g.clues[c]) : 'Put two clues together.'), 7000); } }
   function doAnswer(rogue){ if (s.beat==='reveal'){ if (!rogue && inBeatNow()) next(s); return; } if (!canAct()) return;
     if (isKnown(s,s.sel)){ say(s,'Pick a grey Bot first, then answer.'); return; }
-    const i=s.sel, r=answer(s,i,rogue); if (r.err){ blip(160,0.08); say(s,r.err); return; }
+    const i=s.sel, r=answer(s,i,rogue); if (r.err){ blip(160,0.08); say(s,r.err,r.soft?4200:2600); return; }
     if (r.done){ blip(r.clean?880:760,0.35); ui.cheer=900; ui.pop={i,t:0}; } else if (r.lost) blip(200,0.25);
     else if (r.right){ blip(rogue?430:780,0.12); ui.pop={i,t:0}; } else if (r.wrong){ blip(170,0.2); say(s, r.unproved ? 'The clues do not prove that yet. A guess costs a heart.' : 'The clues say it is the other way round.', 4200); } }
   cv.style.touchAction='none';
@@ -1709,7 +1713,7 @@ if(!HEADLESS){
   function idleForPaid(){ s=freshRun(); resetUi(); active=false; }
   function resumeFree(){ s=freshRun(); resetUi(); active=true; prevPhase='play'; overO.classList.remove('show'); }
   /* the first move, for the finger that shows it (hand-layer.js): the first Bot the clue proves */
-  function hint(){ if (!canAct() || s.level || s.proved || s.lives<HEARTS) return null; const o=bits(provable(s)); if (!o.length || o.includes(s.sel)) return null; const b=cell(cur(s).path.find(p=>o.includes(p))); return { tap:[(b.x+b.w/2)/RUN.w,(b.y+b.h/2)/RUN.h] }; }
+  function hint(){ if (!canAct() || s.level || s.proved || s.lives<HEARTS) return null; const o=bits(provable(s)); if (!o.length || o.includes(s.sel)) return null; const b=cell(cur(s).path.find(p=>o.includes(p))); return { tap:[[(b.x+b.w/2)/RUN.w,(b.y+b.h/2)/RUN.h]] }; }
   window.WHOBOTEngine = { hint:hint, start:startRun, idle:idleForPaid, resumeFree:resumeFree, state:()=>s, shareResult, shareSecrets };
   function endRun(){ active=false; syncHUD();
     const res={ score:s.score|0, cases:okCases()|0, bots:provedAll()|0, timeMs:Math.round(s.timeMs), won:s.won };
